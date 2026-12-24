@@ -67,7 +67,7 @@ class SVG:
         (ROOT / "assets" / name).write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
             f'viewBox="0 0 {self.w} {self.h}" role="img"><title>{escape(self.title)}</title>'
-            f'<style>{self.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>'
+            f'<style>{self.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.d{{display:none}}}}</style>'
             f'<defs>{defs}</defs>{"".join(self.body)}</svg>\n', encoding="utf-8")
 
 def poly(pts):
@@ -76,10 +76,12 @@ def poly(pts):
 # ---------- header: one line that passes through all four interests ----------
 def header():
     s = SVG(900, 300, "Danish Tanvir. Aerospace Engineering, Computing, Music, Writing. Building things. Understanding how they work.")
-    s.css = ".l{stroke-dasharray:1;stroke-dashoffset:0;animation:d 3s ease-in-out}@keyframes d{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
+    s.css = ".l{stroke-dasharray:1;stroke-dashoffset:0;animation:d 3s ease-in-out}@keyframes d{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.n{animation:n 3.4s ease-in}@keyframes n{0%,60%{opacity:0}to{opacity:1}}"
     s.add('<rect width="900" height="300" rx="10" fill="#10151f"/>')
+    s.add('<g class="n">')
     s.text(450, 92, "Danish Tanvir", "serif", 68, "#f3efe6", "middle")
     s.text(450, 128, "Building things. Understanding how they work.", "serifi", 23, "#aeb6c4", "middle")
+    s.add('</g>')
     y = 206
     def path(d, color):
         s.add(f'<path class="l" pathLength="1" d="{d}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>')
@@ -89,6 +91,7 @@ def header():
     path("M675 206C705 206 728 176 742 184S715 230 735 226S765 190 778 196S770 222 788 216S815 198 860 206", "#e58c86")
     for x, label, color in [(147, "Aerospace Engineering", "#78b7ff"), (360, "Computing", "#7ee0b0"), (570, "Music", "#f0b65a"), (767, "Writing", "#e58c86")]:
         s.text(x, 262, label, "serif", 22, color, "middle")
+    s.add('<circle class="d" r="4" fill="#fff"><animateMotion dur="7s" repeatCount="indefinite" path="M40 206H860"/></circle>')
     s.save("header.svg")
 
 # ---------- aerospace: engineering drawing with a computed flow field ----------
@@ -152,7 +155,7 @@ def solve(P):
         return np.array([1 + Su[0] @ sol[:n] + g*Vu[0].sum(), Sv[0] @ sol[:n] + g*Vv[0].sum()])
     return vel
 
-def aerospace():
+def aerospace(deg=8, name="aerospace.svg"):
     s = SVG(900, 790, "Aerospace engineering drawing: flow around a NACA 2412 aerofoil. Interests: aerodynamics and fluid mechanics; computational fluid dynamics; aircraft and flight mechanics; propulsion systems; orbital mechanics and spaceflight; aerospace structures and systems.")
     ink, soft, hot = "#eef6ff", "#8fb6dc", "#ffd27a"
     s.css = ".f{stroke-dasharray:22 8;animation:f 1.2s linear infinite}@keyframes f{to{stroke-dashoffset:-30}}"
@@ -162,27 +165,37 @@ def aerospace():
     s.add(f'<rect x="14" y="14" width="872" height="762" fill="none" stroke="{ink}" stroke-width="2"/>')
     s.text(34, 58, "Aerospace Engineering", "techb", 30, ink)
 
-    al = np.radians(8)
+    al = np.radians(deg)
     R = np.array([[np.cos(al), np.sin(al)], [-np.sin(al), np.cos(al)]])
     P = (naca2412() - [.5, 0]) @ R.T
     vel = solve(P)
     k, cx, cy = 390, 450, 245
     to = lambda q: np.c_[cx + q[:, 0]*k, cy - q[:, 1]*k]
     for y0 in np.linspace(-.42, .36, 14):
-        p, pts = np.array([-1.07, y0]), []
+        p, pts, times = np.array([-1.07, y0]), [], [0.0]
         for _ in range(400):
             pts.append(p)
             h = .012
-            v1 = vel(p); v1 = v1/np.linalg.norm(v1)
+            v1 = vel(p); speed = max(np.linalg.norm(v1), .15); v1 = v1/np.linalg.norm(v1)
+            times.append(times[-1] + h/speed)
             v2 = vel(p + h/2*v1); p = p + h*v2/np.linalg.norm(v2)
             if p[0] > 1.07: break
         s.add(f'<path class="f" d="{poly(to(np.array(pts)))}" fill="none" stroke="{soft}" stroke-width="1.4"/>')
+        xy = to(np.array(pts))
+        L = np.r_[0, np.cumsum(np.hypot(*np.diff(xy, axis=0).T))]
+        T = np.array(times[:len(pts)])
+        ix = np.unique(np.r_[0:len(pts):8, len(pts)-1])
+        kp = ";".join(f"{v:.3f}" for v in L[ix]/L[-1])
+        kt = ";".join(f"{v:.3f}" for v in T[ix]/T[-1])
+        dur = T[-1]*2.2
+        for off in (0, .5):
+            s.add(f'<circle class="d" r="3" fill="{hot}"><animateMotion dur="{dur:.2f}s" begin="-{off*dur:.2f}s" repeatCount="indefinite" calcMode="linear" keyPoints="{kp}" keyTimes="{kt}" path="{poly(xy)}"/></circle>')
     s.add(f'<path d="{poly(to(P))}Z" fill="#0f3a66" stroke="{ink}" stroke-width="2.5"/>')
     le, te = to(P[[80, 0]])
     s.line(le[0]-70, le[1], te[0]+30, te[1], hot, 1, 'stroke-dasharray="12 4 2 4"')
     s.line(le[0]-70, le[1], le[0], le[1], ink, 1)
     s.add(f'<path d="M{le[0]-55:.1f} {le[1]:.1f}A55 55 0 0 1 {le[0]-55*np.cos(al):.1f} {le[1]-55*np.sin(al):.1f}" fill="none" stroke="{ink}"/>')
-    s.text(le[0]-78, le[1]-9, "α 8°", "tech", 16, hot, "end")
+    s.text(le[0]-78, le[1]-9, f"α {deg}°", "tech", 16, hot, "end")
     s.text(34, 444, "NACA 2412. Streamlines from an inviscid panel method.", "tech", 15, soft)
 
     items = [("Aerodynamics &", "Fluid Mechanics"), ("Computational Fluid", "Dynamics"),
@@ -207,7 +220,7 @@ def aerospace():
                               (28, y+53, "Status", "Undergraduate"), (464, y+53, "Formula Bharat target", "2028 or 2029")]:
         s.text(x, yy+19, label, "tech", 13, soft)
         s.text(x, yy+43, val, "techb", 19, ink)
-    s.save("aerospace.svg")
+    s.save(name)
 
 # ---------- music: a page of score ----------
 def music():
@@ -282,4 +295,5 @@ def writing():
     s.text(840, 352, "what happened", "felli", 25, ink, "end")
     s.save("writing.svg")
 
-header(); aerospace(); music(); writing()
+if __name__ == "__main__":
+    header(); aerospace(); music(); writing()
