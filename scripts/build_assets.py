@@ -76,7 +76,7 @@ def poly(pts):
 # ---------- header: one line that passes through all four interests ----------
 def header():
     s = SVG(900, 300, "Danish Tanvir. Aerospace Engineering, Computing, Music, Writing. Building things. Understanding how they work.")
-    s.css = ".l{stroke-dasharray:1;stroke-dashoffset:0;animation:d 3s ease-in-out}@keyframes d{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
+    s.css = ".l{stroke-dasharray:1;stroke-dashoffset:0;animation:d 3s ease-in-out}@keyframes d{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.n{animation:n .8s ease-in both}@keyframes n{from{opacity:0}}"
     s.add('<rect width="900" height="300" rx="10" fill="#10151f"/>')
     s.text(450, 92, "Danish Tanvir", "serif", 68, "#f3efe6", "middle")
     s.text(450, 128, "Building things. Understanding how they work.", "serifi", 23, "#aeb6c4", "middle")
@@ -88,7 +88,9 @@ def header():
     path(poly((x, y - 24*np.sin(np.pi*(x-465)/210)*np.sin((x-465)/210*10*np.pi)) for x in np.arange(465, 676, 1.5)), "#f0b65a")
     path("M675 206C705 206 728 176 742 184S715 230 735 226S765 190 778 196S770 222 788 216S815 198 860 206", "#e58c86")
     for x, label, color in [(147, "Aerospace Engineering", "#78b7ff"), (360, "Computing", "#7ee0b0"), (570, "Music", "#f0b65a"), (767, "Writing", "#e58c86")]:
-        s.text(x, 262, label, "serif", 22, color, "middle")
+        s.add(f'<g class="n" style="animation-delay:{(x-147)/300:.1f}s">')
+        s.text(x, 262, label, "serif", 24, color, "middle")
+        s.add("</g>")
     s.save("header.svg")
 
 # ---------- aerospace: engineering drawing with a computed flow field ----------
@@ -164,26 +166,26 @@ def aerospace():
 
     al = np.radians(8)
     R = np.array([[np.cos(al), np.sin(al)], [-np.sin(al), np.cos(al)]])
-    P = (naca2412() - [.5, 0]) @ R.T
+    P = (naca2412(160) - [.5, 0]) @ R.T
     vel = solve(P)
     k, cx, cy = 390, 450, 245
     to = lambda q: np.c_[cx + q[:, 0]*k, cy - q[:, 1]*k]
     for y0 in np.linspace(-.42, .36, 14):
         p, pts = np.array([-1.07, y0]), []
-        for _ in range(400):
+        for _ in range(800):
             pts.append(p)
-            h = .012
+            h = .006
             v1 = vel(p); v1 = v1/np.linalg.norm(v1)
             v2 = vel(p + h/2*v1); p = p + h*v2/np.linalg.norm(v2)
             if p[0] > 1.07: break
         s.add(f'<path class="f" d="{poly(to(np.array(pts)))}" fill="none" stroke="{soft}" stroke-width="1.4"/>')
     s.add(f'<path d="{poly(to(P))}Z" fill="#0f3a66" stroke="{ink}" stroke-width="2.5"/>')
-    le, te = to(P[[80, 0]])
+    le, te = to(P[[160, 0]])
     s.line(le[0]-70, le[1], te[0]+30, te[1], hot, 1, 'stroke-dasharray="12 4 2 4"')
     s.line(le[0]-70, le[1], le[0], le[1], ink, 1)
     s.add(f'<path d="M{le[0]-55:.1f} {le[1]:.1f}A55 55 0 0 1 {le[0]-55*np.cos(al):.1f} {le[1]-55*np.sin(al):.1f}" fill="none" stroke="{ink}"/>')
-    s.text(le[0]-78, le[1]-9, "α 8°", "tech", 16, hot, "end")
-    s.text(34, 444, "NACA 2412. Streamlines from an inviscid panel method.", "tech", 15, soft)
+    s.text(le[0]-78, le[1]-9, "α 8°", "tech", 20, hot, "end")
+    s.text(34, 444, "NACA 2412. Streamlines from an inviscid panel method.", "tech", 18, soft)
 
     items = [("Aerodynamics &", "Fluid Mechanics"), ("Computational Fluid", "Dynamics"),
              ("Aircraft &", "Flight Mechanics"), ("Propulsion", "Systems"),
@@ -205,7 +207,7 @@ def aerospace():
     s.line(450, y, 450, 776, ink); s.line(14, y+53, 886, y+53, ink)
     for x, yy, label, val in [(28, y, "Drawn by", "Danish Tanvir"), (464, y, "Institution", "IIEST Shibpur"),
                               (28, y+53, "Status", "Undergraduate"), (464, y+53, "Formula Bharat target", "2028 or 2029")]:
-        s.text(x, yy+19, label, "tech", 13, soft)
+        s.text(x, yy+19, label, "tech", 16, soft)
         s.text(x, yy+43, val, "techb", 19, ink)
     s.save("aerospace.svg")
 
@@ -260,26 +262,4 @@ def music():
     s.save("music.svg")
 
 # ---------- writing: a printed page with a fork in history ----------
-def writing():
-    s = SVG(900, 450, "Writing and literature: historical writing, alternate-history fiction and storytelling.")
-    ink, red = "#2b2119", "#94301f"
-    s.add('<rect width="900" height="450" rx="4" fill="#e9dcc0"/>')
-    s.add(f'<rect x="20" y="20" width="860" height="410" fill="none" stroke="{ink}" stroke-width="2.5"/><rect x="27" y="27" width="846" height="396" fill="none" stroke="{ink}" stroke-width=".8"/>')
-    s.text(450, 80, "Of Writing & Literature", "fell", 40, ink, "middle")
-    s.text(54, 178, "H", "fell", 98, red)
-    s.text(130, 136, "istorical writing, alternate-history fiction", "fell", 28, ink)
-    s.text(130, 174, "and storytelling. I enjoy exploring historical", "fell", 28, ink)
-    s.text(54, 214, "events, developing fictional worlds and working with narratives.", "fell", 28, ink)
-    s.line(60, 320, 840, 320, ink, 2)
-    for x in (110, 290, 660, 790):
-        s.add(f'<circle cx="{x}" cy="320" r="5" fill="{ink}"/>')
-    s.add(f'<path d="M390 320C460 320 465 262 540 262H830" fill="none" stroke="{red}" stroke-width="2.5" stroke-dasharray="9 6"/>')
-    s.add(f'<circle cx="390" cy="320" r="8" fill="#e9dcc0" stroke="{red}" stroke-width="3"/>')
-    for x in (620, 740):
-        s.add(f'<circle cx="{x}" cy="262" r="5" fill="{red}"/>')
-    s.text(682, 248, "what might have been", "felli", 25, red, "middle")
-    s.text(390, 358, "what if?", "felli", 27, red, "middle")
-    s.text(840, 352, "what happened", "felli", 25, ink, "end")
-    s.save("writing.svg")
-
-header(); aerospace(); music(); writing()
+header(); aerospace(); music()

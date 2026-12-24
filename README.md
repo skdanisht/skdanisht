@@ -57,7 +57,11 @@ Hobbyist musician and sound engineer. I enjoy music production, composition, orc
 
 <br/>
 
-<img width="100%" src="assets/writing.svg" alt="Of Writing and Literature: historical writing, alternate-history fiction and storytelling, with a timeline that forks at a what-if." />
+## Writing
+
+**I love writing, and I’m currently working on a World War II alternate-history novel.**
+
+History fascinates me most at its turning points, where one different decision could have changed everything that followed. I enjoy exploring real events, building fictional worlds around them and following each “what if?” to its consequences. Writing is where I get to do all three.
 
 ## Currently Exploring
 
