@@ -80,8 +80,12 @@ def header():
     s.add('<rect width="900" height="300" rx="10" fill="#10151f"/>')
     s.text(450, 92, "Danish Tanvir", "serif", 68, "#f3efe6", "middle")
     s.text(450, 128, "Building things. Understanding how they work.", "serifi", 23, "#aeb6c4", "middle")
+    for i in range(110):
+        s.add(f'<circle cx="{(i*137.5)%880+10:.0f}" cy="{(i*89.3)%280+10:.0f}" r="{.6+(i%3)*.35:.2f}" fill="#fff" opacity="{.08+(i%5)*.04:.2f}"/>')
     y = 206
     def path(d, color):
+        for w, o in ((14, .07), (7, .16)):
+            s.add(f'<path class="l" pathLength="1" d="{d}" fill="none" stroke="{color}" stroke-width="{w}" opacity="{o}" stroke-linecap="round"/>')
         s.add(f'<path class="l" pathLength="1" d="{d}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>')
     path("M40 206C80 206 90 182 135 182S200 206 255 206", "#78b7ff")
     path("M255 206H285V184H310V206H335V184H375V206H400V184H425V206H465", "#7ee0b0")
@@ -91,6 +95,8 @@ def header():
         s.add(f'<g class="n" style="animation-delay:{(x-147)/300:.1f}s">')
         s.text(x, 262, label, "serif", 24, color, "middle")
         s.add("</g>")
+    for r, o in ((9, .18), (3.5, 1)):
+        s.add(f'<circle r="{r}" fill="#fff" opacity="{o}"><animateMotion dur="6s" repeatCount="indefinite" path="M40 206C80 206 90 182 135 182S200 206 255 206H465H675C705 206 728 176 742 184S715 230 735 226S765 190 778 196S770 222 788 216S815 198 860 206"/></circle>')
     s.save("header.svg")
 
 # ---------- aerospace: engineering drawing with a computed flow field ----------
@@ -170,7 +176,7 @@ def aerospace():
     vel = solve(P)
     k, cx, cy = 390, 450, 245
     to = lambda q: np.c_[cx + q[:, 0]*k, cy - q[:, 1]*k]
-    for y0 in np.linspace(-.42, .36, 14):
+    for n_, y0 in enumerate(np.linspace(-.42, .36, 14)):
         p, pts = np.array([-1.07, y0]), []
         for _ in range(800):
             pts.append(p)
@@ -178,7 +184,19 @@ def aerospace():
             v1 = vel(p); v1 = v1/np.linalg.norm(v1)
             v2 = vel(p + h/2*v1); p = p + h*v2/np.linalg.norm(v2)
             if p[0] > 1.07: break
-        s.add(f'<path class="f" d="{poly(to(np.array(pts)))}" fill="none" stroke="{soft}" stroke-width="1.4"/>')
+        q = np.array(pts)
+        xy = to(q)
+        stops = ""
+        for j in np.linspace(0, len(q)-1, 24).astype(int):
+            v = np.clip((np.linalg.norm(vel(q[j])) - .7) / .9, 0, 1)
+            c = np.array([[63,140,255],[190,230,255],[255,170,60]])
+            col = [int(np.interp(v, [0, .35, 1], c[:, i])) for i in range(3)]
+            off = (xy[j, 0]-xy[0, 0]) / (xy[-1, 0]-xy[0, 0])
+            stops += f'<stop offset="{off:.3f}" stop-color="rgb({col[0]},{col[1]},{col[2]})"/>'
+        s.add(f'<linearGradient id="g{n_}" gradientUnits="userSpaceOnUse" x1="{xy[0,0]:.0f}" x2="{xy[-1,0]:.0f}" y1="0" y2="0">{stops}</linearGradient>')
+        s.add(f'<path d="{poly(xy)}" fill="none" stroke="url(#g{n_})" stroke-width="2.6" opacity=".75"/>')
+        s.add(f'<path class="f" d="{poly(xy)}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>')
+    s.add(f'<path d="{poly(to(P))}Z" fill="none" stroke="{ink}" stroke-width="10" opacity=".12"/>')
     s.add(f'<path d="{poly(to(P))}Z" fill="#0f3a66" stroke="{ink}" stroke-width="2.5"/>')
     le, te = to(P[[160, 0]])
     s.line(le[0]-70, le[1], te[0]+30, te[1], hot, 1, 'stroke-dasharray="12 4 2 4"')
@@ -187,6 +205,9 @@ def aerospace():
     s.text(le[0]-78, le[1]-9, "α 8°", "tech", 20, hot, "end")
     s.text(34, 444, "NACA 2412. Streamlines from an inviscid panel method.", "tech", 18, soft)
 
+    s.add('<linearGradient id="key"><stop stop-color="#3f8cff"/><stop offset=".35" stop-color="#bee6ff"/><stop offset="1" stop-color="#ffaa3c"/></linearGradient><rect x="640" y="434" width="150" height="8" rx="4" fill="url(#key)"/>')
+    s.text(632, 444, "slow", "tech", 15, soft, "end")
+    s.text(798, 444, "fast", "tech", 15, soft)
     items = [("Aerodynamics &", "Fluid Mechanics"), ("Computational Fluid", "Dynamics"),
              ("Aircraft &", "Flight Mechanics"), ("Propulsion", "Systems"),
              ("Orbital Mechanics &", "Spaceflight"), ("Aerospace Structures", "& Systems")]
@@ -215,8 +236,9 @@ def aerospace():
 def music():
     s = SVG(900, 510, "Music and sound, shown as an orchestral score: composition, production, orchestration, sound engineering.")
     ink, red = "#231d18", "#8c2f22"
-    s.css = ".p{animation:p 9.6s linear infinite}@keyframes p{from{transform:translateX(0)}to{transform:translateX(620px)}}"
+    s.css = ".p{animation:p 9.6s linear infinite}@keyframes p{from{transform:translateX(0)}to{transform:translateX(620px)}}.k{opacity:0;animation:k 9.6s linear infinite}@keyframes k{0%{opacity:.85}9%,100%{opacity:0}}"
     s.add('<rect width="900" height="510" rx="4" fill="#f6f1e4"/>')
+    s.add('<radialGradient id="v" r=".75"><stop offset=".55" stop-color="#8a6a2f" stop-opacity="0"/><stop offset="1" stop-color="#8a6a2f" stop-opacity=".28"/></radialGradient><rect width="900" height="510" fill="url(#v)"/><rect x="12" y="12" width="876" height="486" fill="none" stroke="#8c2f22" opacity=".35"/>')
     s.text(450, 56, "Music & Sound", "serif", 38, ink, "middle")
     s.text(235, 96, "Con curiosità", "serifi", 22, ink)
     s.text(866, 96, "hobbyist musician & sound engineer", "serifi", 19, ink, "end")
@@ -246,6 +268,7 @@ def music():
                 if pitch <= -2:
                     s.line(x-12, t+55, x+12, t+55, ink)
                 hollow = dur > 1
+                s.add(f'<circle class="k" style="animation-delay:{(x-start)/620*9.6:.2f}s" cx="{x:.1f}" cy="{y:.1f}" r="13" fill="#e0533a" opacity="0"/>')
                 s.add(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="7" ry="5" transform="rotate(-20 {x:.1f} {y:.1f})" fill="{"none" if hollow else ink}" stroke="{ink}" stroke-width="1.8"/>')
                 up = pitch < 4
                 sx = x+6.4 if up else x-6.4
@@ -258,6 +281,8 @@ def music():
         for t in tops: s.line(x, t, x, t+44, ink, 1)
     s.line(x0-5, tops[0], x0-5, tops[-1]+44, ink, 4)
     s.text(start+10, 205, "p", "serifi", 24, red)
+    s.add(f'<path d="M420 205L560 197M420 205L560 213" stroke="{red}" stroke-width="1.5" fill="none"/>')
+    s.text(575, 213, "mf", "serifi", 24, red)
     s.add(f'<g class="p"><path d="M{start} 120V486" stroke="{red}" stroke-width="2" opacity=".55"/></g>')
     s.save("music.svg")
 
