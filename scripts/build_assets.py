@@ -299,14 +299,15 @@ LINKS = [("LinkedIn", "https://www.linkedin.com/in/skdanisht", "#78b7ff"),
 slug = lambda n: "link-" + n.lower().replace(" ", "-") + ".svg"
 
 def links():
-    for i, (name, _, color) in enumerate(LINKS):
-        s = SVG(210, 62, name)
-        s.css = ".f{stroke-dasharray:.25 .75;animation:f 3s linear infinite}@keyframes f{to{stroke-dashoffset:-1}}"
-        s.add(f'<rect x="3" y="3" width="204" height="56" rx="28" fill="#10151f" stroke="{color}" stroke-opacity=".55" stroke-width="1.5"/>')
-        s.text(105, 36, name, "serif", 26, "#f3efe6", "middle")
-        wave = "M60 47Q71 41 82 47T105 47T128 47T150 47"
-        s.add(f'<path d="{wave}" fill="none" stroke="{color}" stroke-width="2" opacity=".35"/>')
-        s.add(f'<path class="f" style="animation-delay:{-i*.37:.2f}s" pathLength="1" d="{wave}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linecap="round"/>')
+    """One slim strip: eight flush segments, with the header's four colours as a single rule."""
+    colors = ["#78b7ff"]*2 + ["#7ee0b0"]*2 + ["#f0b65a"]*2 + ["#e58c86"]*2
+    for i, (name, _, _) in enumerate(LINKS):
+        s = SVG(225, 92, name)
+        r = 'M20 0H225V92H20Q0 92 0 72V20Q0 0 20 0Z' if i == 0 else 'M0 0H205Q225 0 225 20V72Q225 92 205 92H0Z' if i == 7 else 'M0 0H225V92H0Z'
+        s.add(f'<path d="{r}" fill="#10151f"/>')
+        s.text(112, 50, name, "serif", 35, "#d9d6cf", "middle")
+        x1, x2 = (36 if i == 0 else 0), (189 if i == 7 else 225)
+        s.line(x1, 72, x2, 72, colors[i], 3)
         s.save(slug(name))
 
 header(); aerospace(); music(); links()
