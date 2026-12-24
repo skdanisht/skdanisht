@@ -2,7 +2,17 @@
 
 <img width="100%" src="assets/header.svg" alt="Danish Tanvir. Aerospace Engineering, Computing, Music, Writing. Building things. Understanding how they work." />
 
-[LinkedIn](https://www.linkedin.com/in/skdanisht) · [Email](mailto:skdanisht@gmail.com)
+<p align="center">
+<a href="https://www.linkedin.com/in/skdanisht"><img width="23%" src="assets/link-linkedin.svg" alt="LinkedIn"></a>
+<a href="mailto:skdanisht@gmail.com"><img width="23%" src="assets/link-email.svg" alt="Email"></a>
+<a href="https://skdanisht.vercel.app"><img width="23%" src="assets/link-blue-door.svg" alt="Blue Door"></a>
+<a href="https://www.soundcloud.com/skdanisht"><img width="23%" src="assets/link-soundcloud.svg" alt="SoundCloud"></a>
+<br>
+<a href="https://www.youtube.com/@skdanisht"><img width="23%" src="assets/link-youtube.svg" alt="YouTube"></a>
+<a href="https://www.instagram.com/skdanisht"><img width="23%" src="assets/link-instagram.svg" alt="Instagram"></a>
+<a href="https://x.com/skdanisht"><img width="23%" src="assets/link-x.svg" alt="X"></a>
+<a href="https://linktr.ee/skdanisht"><img width="23%" src="assets/link-all-links.svg" alt="All links"></a>
+</p>
 
 </div>
 
@@ -75,8 +85,6 @@ History fascinates me most at its turning points, where one different decision c
 ---
 
 <div align="center">
-
-**Elsewhere:** [LinkedIn](https://www.linkedin.com/in/skdanisht) · [Email](mailto:skdanisht@gmail.com)
 
 <sub>Curiosity across disciplines. Engineering through understanding.</sub>
 

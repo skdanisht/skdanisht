@@ -287,4 +287,26 @@ def music():
     s.save("music.svg")
 
 # ---------- writing: a printed page with a fork in history ----------
-header(); aerospace(); music()
+# ---------- contact buttons, each in one of the four line colours ----------
+LINKS = [("LinkedIn", "https://www.linkedin.com/in/skdanisht", "#78b7ff"),
+         ("Email", "mailto:skdanisht@gmail.com", "#7ee0b0"),
+         ("Blue Door", "https://skdanisht.vercel.app", "#78b7ff"),
+         ("SoundCloud", "https://www.soundcloud.com/skdanisht", "#f0b65a"),
+         ("YouTube", "https://www.youtube.com/@skdanisht", "#f0b65a"),
+         ("Instagram", "https://www.instagram.com/skdanisht", "#e58c86"),
+         ("X", "https://x.com/skdanisht", "#7ee0b0"),
+         ("All links", "https://linktr.ee/skdanisht", "#e58c86")]
+slug = lambda n: "link-" + n.lower().replace(" ", "-") + ".svg"
+
+def links():
+    for i, (name, _, color) in enumerate(LINKS):
+        s = SVG(210, 62, name)
+        s.css = ".f{stroke-dasharray:.25 .75;animation:f 3s linear infinite}@keyframes f{to{stroke-dashoffset:-1}}"
+        s.add(f'<rect x="3" y="3" width="204" height="56" rx="28" fill="#10151f" stroke="{color}" stroke-opacity=".55" stroke-width="1.5"/>')
+        s.text(105, 36, name, "serif", 26, "#f3efe6", "middle")
+        wave = "M60 47Q71 41 82 47T105 47T128 47T150 47"
+        s.add(f'<path d="{wave}" fill="none" stroke="{color}" stroke-width="2" opacity=".35"/>')
+        s.add(f'<path class="f" style="animation-delay:{-i*.37:.2f}s" pathLength="1" d="{wave}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linecap="round"/>')
+        s.save(slug(name))
+
+header(); aerospace(); music(); links()
