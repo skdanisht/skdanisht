@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="100%" src="assets/header.svg" alt="Danish Tanvir. Building things. Understanding how they work.">
+<img width="100%" src="assets/header.svg" alt="Danish Tanvir. Aerospace Engineering, Computing, Music, Writing. Building things. Understanding how they work." />
 
 [LinkedIn](https://www.linkedin.com/in/skdanisht) · [Email](mailto:skdanisht@gmail.com)
 
@@ -14,37 +14,50 @@ My academic interests lie in aerospace systems, aerodynamics, propulsion, comput
 
 Outside the technical world, I spend time with music, literature and writing. I believe in learning through understanding, experimentation and building things.
 
-<img width="100%" src="assets/aerospace.svg" alt="Flow around a NACA 2412 at 8 degrees; aerospace interests">
+<br/>
 
-<details>
-<summary>Set the wing to α = 0°</summary>
-
-<img width="100%" src="assets/alpha0.svg" alt="Inviscid flow around a NACA 2412 at 0 degrees">
-</details>
-
-<details>
-<summary>Set the wing to α = 4°</summary>
-
-<img width="100%" src="assets/alpha4.svg" alt="Inviscid flow around a NACA 2412 at 4 degrees">
-</details>
+<img width="100%" src="assets/aerospace.svg" alt="Engineering drawing of airflow around a NACA 2412 aerofoil. Interests: aerodynamics and fluid mechanics, computational fluid dynamics, aircraft and flight mechanics, propulsion systems, orbital mechanics and spaceflight, aerospace structures and systems." />
 
 I enjoy exploring engineering beyond the classroom through independent study, computational experiments and collaborative work. I’m currently involved with my college’s **Formula Bharat** team, working towards participating in the competition in 2028 or 2029. I’m particularly interested in the relationship between theoretical understanding, computational analysis and practical engineering.
 
-<img width="100%" src="assets/join1.svg" alt="">
+<br/>
 
-<img width="100%" src="assets/computing.svg" alt="Nova, a programming language; devgit, a Git workflow script">
+## Computing & Mathematics
 
-<img width="100%" src="assets/join2.svg" alt="">
+```rust
+pub struct Student {
+    name: &'static str,
+    field: &'static str,
+    institute: &'static str,
+    interests: &'static [&'static str],
+    philosophy: &'static str,
+}
 
-<img width="100%" src="assets/music.svg" alt="Music and sound, shown as a score">
+pub const DANISH: Student = Student {
+    name: "Danish Tanvir",
+    field: "Aerospace Engineering (undergraduate)",
+    institute: "IIEST Shibpur",
+    interests: &[
+        "Software engineering and system architecture",
+        "Scientific and high-performance computing",
+        "Numerical methods and simulation",
+        "Artificial intelligence and machine learning",
+        "Applied mathematics and mathematical modelling",
+        "Computational engineering",
+    ],
+    philosophy: "Learn by understanding, experimenting and building.",
+};
+```
 
-Hobbyist musician and sound engineer: production, composition, orchestration and sound.
+<br/>
 
-<img width="100%" src="assets/join3.svg" alt="">
+<img width="100%" src="assets/music.svg" alt="A page of orchestral score labelled composition, orchestration, production and sound." />
 
-<img width="100%" src="assets/writing.svg" alt="Writing and literature">
+Hobbyist musician and sound engineer. I enjoy music production, composition, orchestration and experimenting with sound, mostly driven by curiosity and the pleasure of creating.
 
-**[What if? Play a short alternate history →](whatif/README.md)**
+<br/>
+
+<img width="100%" src="assets/writing.svg" alt="Of Writing and Literature: historical writing, alternate-history fiction and storytelling, with a timeline that forks at a what-if." />
 
 ## Currently Exploring
 
@@ -55,4 +68,12 @@ Hobbyist musician and sound engineer: production, composition, orchestration and
 - [ ] Music composition and production
 - [ ] Historical research and creative writing
 
-<a href="whatif/README.md"><img width="100%" src="assets/credits.svg" alt="The line forks. Play the alternate history."></a>
+---
+
+<div align="center">
+
+**Elsewhere:** [LinkedIn](https://www.linkedin.com/in/skdanisht) · [Email](mailto:skdanisht@gmail.com)
+
+<sub>Curiosity across disciplines. Engineering through understanding.</sub>
+
+</div>
